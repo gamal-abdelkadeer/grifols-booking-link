@@ -10,7 +10,9 @@ const DROP = new Set([
 const PORT = Number(process.env.PORT || 8080);
 
 const server = http.createServer(async (req, res) => {
-  const incoming = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+  const incoming = new URL(req.url, `${proto}://${host}`);
   const target = WORKER_ORIGIN + incoming.pathname + incoming.search;
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) {
